@@ -31,11 +31,11 @@
 ## Fase 2 — Bit I/O e Formato `.huff` (`HUF1`)
 **Objetivo:** Garantir serialização binária exata em nível de bit e validação defensiva de cabeçalhos.
 
-- [ ] **2.1 BitWriter e BitReader** (`bitio.go`, `bitio_test.go`)
+- [x] **2.1 BitWriter e BitReader** (`bitio.go`, `bitio_test.go`)
   - `BitWriter` com acumulador de 64 bits sobre `bufio.Writer`, ordem MSB-first e `Flush()` completando o último byte com zeros.
   - `BitReader` sobre `bufio.Reader` retornando `io.ErrUnexpectedEOF` em leitura truncada.
   - Testes de ida e volta com sequências de comprimentos variados (incluindo `> 64` bits) e verificação do padding.
-- [ ] **2.2 Cabeçalho `.huff` (`HUF1`)** (`format.go`, `format_test.go`)
+- [x] **2.2 Cabeçalho `.huff` (`HUF1`)** (`format.go`, `format_test.go`)
   - Escrita e leitura little-endian + `binary.PutUvarint` / `binary.ReadUvarint`.
   - Validações obrigatórias: Magic `HUF1`, `SymbolCount <= 256`, símbolos em ordem estritamente crescente (sem duplicados), frequência > 0, soma das frequências == `OriginalSize` (com checagem de overflow), `Filename` não vazio e sanitizado contra *path traversal* (`filepath.Base`, rejeitando separadores, `.` e `..`).
   - Testes negativos cobrindo cada regra de rejeição.
