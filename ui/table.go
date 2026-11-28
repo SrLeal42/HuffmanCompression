@@ -1,0 +1,190 @@
+package ui
+
+import (
+	"fmt"
+	"sort"
+
+	"fyne.io/fyne/v2"
+	"fyne.io/fyne/v2/container"
+	"fyne.io/fyne/v2/widget"
+
+	"huffcompressor/internal/huffman"
+)
+
+type sortOrder int
+
+const (
+	sortByFreqDesc sortOrder = iota
+	sortByFreqAsc
+	sortBySymbolAsc
+)
+
+type symbolRow struct {
+	symbol  byte
+	freq    uint64
+	percent float64
+	bitLen  uint16
+	codeStr string
+}
+
+// SymbolTable encapsula a widget.Table virtualizada para inspeção dos códigos de Huffman.
+type SymbolTable struct {
+	card      *widget.Card
+	table     *widget.Table
+	countLbl  *widget.Label
+	rows      []symbolRow
+	order     sortOrder
+}
+
+// NewSymbolTable cria a tabela de símbolos com controles de ordenação.
+func NewSymbolTable() *SymbolTable {
+	st := &SymbolTable{
+		order:    sortByFreqDesc,
+		countLbl: widget.NewLabel("0 símbolos"),
+	}
+
+	st.table = widget.NewTable(
+		func() (int, int) {
+			return len(st.rows) + 1, 4
+		},
+		func() fyne.CanvasObject {
+			lbl := widget.NewLabel("0x00 ('W')          ")
+			lbl.TextStyle = fyne.TextStyle{Monospace: true}
+			return lbl
+		},
+		func(id widget.TableCellID, cell fyne.CanvasObject) {
+			lbl := cell.(*widget.Label)
+			if id.Row == 0 {
+				lbl.TextStyle = fyne.TextStyle{Bold: true}
+				switch id.Col {
+				case 0:
+					lbl.SetText("Byte (Hex / Char)")
+				case 1:
+					lbl.SetText("Frequência (%)")
+				case 2:
+					lbl.SetText("Bits")
+				case 3:
+					lbl.SetText("Código Binário")
+				}
+				return
+			}
+
+			r := st.rows[id.Row-1]
+			lbl.TextStyle = fyne.TextStyle{Monospace: true}
+			switch id.Col {
+			case 0:
+				lbl.SetText(formatSymbolCell(r.symbol))
+			case 1:
+				lbl.SetText(fmt.Sprintf("%d (%.2f%%)", r.freq, r.percent))
+			case 2:
+				lbl.SetText(fmt.Sprintf("%d", r.bitLen))
+			case 3:
+				lbl.SetText(r.codeStr)
+			}
+		},
+	)
+
+	st.table.SetColumnWidth(0, 175)
+	st.table.SetColumnWidth(1, 185)
+	st.table.SetColumnWidth(2, 70)
+	st.table.SetColumnWidth(3, 380)
+
+	btnFreqDesc := widget.NewButton("Freq ↓", func() {
+		st.setSortOrder(sortByFreqDesc)
+	})
+	btnFreqAsc := widget.NewButton("Freq ↑", func() {
+		st.setSortOrder(sortByFreqAsc)
+	})
+	btnByteAsc := widget.NewButton("Byte (00→FF)", func() {
+		st.setSortOrder(sortBySymbolAsc)
+	})
+
+	toolbar := container.NewBorder(
+		nil, nil,
+		st.countLbl,
+		container.NewHBox(widget.NewLabel("Ordenar:"), btnFreqDesc, btnFreqAsc, btnByteAsc),
+	)
+
+	content := container.NewBorder(toolbar, nil, nil, nil, st.table)
+	st.card = widget.NewCard("Tabela de Símbolos e Códigos de Huffman", "", content)
+	return st
+}
+
+// Object retorna o widget raiz da tabela.
+func (st *SymbolTable) Object() fyne.CanvasObject {
+	return st.card
+}
+
+// SetData reconstrói as linhas da tabela a partir do Header e da CodeTable.
+func (st *SymbolTable) SetData(hdr huffman.Header, codes huffman.CodeTable) {
+	rows := make([]symbolRow, 0, hdr.SymbolCount)
+	for b := 0; b < huffman.MaxSymbolCount; b++ {
+		freq := hdr.Freqs[b]
+		if freq == 0 {
+			continue
+		}
+		var pct float64
+		if hdr.OriginalSize > 0 {
+			pct = (float64(freq) / float64(hdr.OriginalSize)) * 100.0
+		}
+		code := codes[b]
+		rows = append(rows, symbolRow{
+			symbol:  byte(b),
+			freq:    freq,
+			percent: pct,
+			bitLen:  code.BitLen,
+			codeStr: code.String(),
+		})
+	}
+
+	st.rows = rows
+	st.countLbl.SetText(fmt.Sprintf("%d símbolos distintos", len(rows)))
+	st.applySort()
+	st.table.Refresh()
+	st.table.ScrollToTop()
+}
+
+func (st *SymbolTable) setSortOrder(order sortOrder) {
+	st.order = order
+	st.applySort()
+	st.table.Refresh()
+	st.table.ScrollToTop()
+}
+
+func (st *SymbolTable) applySort() {
+	sort.Slice(st.rows, func(i, j int) bool {
+		a, b := st.rows[i], st.rows[j]
+		switch st.order {
+		case sortByFreqAsc:
+			if a.freq != b.freq {
+				return a.freq < b.freq
+			}
+			return a.symbol < b.symbol
+		case sortBySymbolAsc:
+			return a.symbol < b.symbol
+		default: // sortByFreqDesc
+			if a.freq != b.freq {
+				return a.freq > b.freq
+			}
+			return a.symbol < b.symbol
+		}
+	})
+}
+
+func formatSymbolCell(b byte) string {
+	switch b {
+	case '\n':
+		return fmt.Sprintf("0x%02X ('\\n')", b)
+	case '\r':
+		return fmt.Sprintf("0x%02X ('\\r')", b)
+	case '\t':
+		return fmt.Sprintf("0x%02X ('\\t')", b)
+	case ' ':
+		return fmt.Sprintf("0x%02X (' ' esp)", b)
+	default:
+		if b >= 0x21 && b <= 0x7E {
+			return fmt.Sprintf("0x%02X ('%c')", b, b)
+		}
+		return fmt.Sprintf("0x%02X (—)", b)
+	}
+}

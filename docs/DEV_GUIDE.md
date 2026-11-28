@@ -62,12 +62,12 @@
 ## Fase 4 — Interface Gráfica Essencial (`ui/` e `main.go`)
 **Objetivo:** Expor o núcleo via Fyne de forma responsiva e didática.
 
-- [ ] **4.1 Fluxo Principal e Assincronismo** (`ui/app.go`, `main.go`)
+- [x] **4.1 Fluxo Principal e Assincronismo** (`ui/app.go`, `main.go`)
   - Seleção de arquivo de entrada, arquivo `.huff` e diretório/arquivo de destino.
   - Botões Comprimir e Descomprimir rodando em goroutine, barra de progresso atualizada via `fyne.Do`, bloqueio de controles durante operação.
   - Proteção contra sobrescrita: impedir sobrescrever a origem e pedir confirmação quando o destino já existir.
   - Exibição clara de erros (arquivo inválido, CRC incorreto, I/O).
-- [ ] **4.2 Métricas e Tabela de Símbolos** (`ui/metrics.go`, `ui/table.go`)
+- [x] **4.2 Métricas e Tabela de Símbolos** (`ui/metrics.go`, `ui/table.go`)
   - Painel de resultados: tamanho original, tamanho comprimido, redução %, tempo, velocidade (MB/s), Entropia de Shannon e tamanho teórico mínimo vs. real.
   - `widget.Table`: byte (hex + caractere imprimível), frequência, comprimento do código e código binário (exibindo `"0 (implícito)"` quando houver 1 único símbolo), com ordenação por frequência.
 

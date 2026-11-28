@@ -1,13 +1,18 @@
 package main
 
 import (
+	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
-	"fyne.io/fyne/v2/widget"
+
+	"huffcompressor/ui"
 )
 
 func main() {
 	a := app.New()
 	w := a.NewWindow("Huffman Compressor")
-	w.SetContent(widget.NewLabel("Go + Fyne funcionando!"))
+	w.Resize(fyne.NewSize(920, 640))
+
+	appUI := ui.NewAppUI(w)
+	w.SetContent(appUI.Root())
 	w.ShowAndRun()
 }
