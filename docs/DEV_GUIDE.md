@@ -47,10 +47,10 @@
 ## Fase 3 — Encoder, Decoder e Robustez (Marco do Núcleo)
 **Objetivo:** Fechar o motor completo de compressão/descompressão de arquivos reais com garantia de integridade.
 
-- [ ] **3.1 Encoder e Decoder** (`encoder.go`, `decoder.go`)
+- [x] **3.1 Encoder e Decoder** (`encoder.go`, `decoder.go`)
   - `Encode`: 2 passagens com `bufio`, callback de progresso `func(done, total int64)`, retorno de struct de estatísticas (tamanhos, tempos, entropia, tabela de símbolos/códigos para a GUI).
   - `Decode`: leitura/validação do cabeçalho, reconstrução da árvore, decodificação até `OriginalSize` bytes (tratando 0 símbolos e 1 símbolo sem payload), escrita em arquivo temporário no diretório de destino, checagem de `CRC32` e `os.Rename` atômico (removendo o temporário em caso de erro).
-- [ ] **3.2 Testes Round-Trip, Corrupção e Fuzzing** (`codec_test.go`, `fuzz_test.go`)
+- [x] **3.2 Testes Round-Trip, Corrupção e Fuzzing** (`codec_test.go`, `fuzz_test.go`)
   - Round-trip: arquivo vazio, 1 byte, 1 símbolo repetido, 256 símbolos, dados aleatórios, texto.
   - Arquivos inválidos: magic errado, truncamento, bit-flip (erro de CRC), tabela fora de ordem, soma incorreta, nome `../`.
   - Fuzzing nativo: `FuzzRoundTrip` (`decode(encode(x)) == x`) e `FuzzDecode` (nunca entra em `panic` nem consome memória excessiva).
