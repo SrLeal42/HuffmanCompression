@@ -29,18 +29,23 @@ type symbolRow struct {
 
 // SymbolTable encapsula a widget.Table virtualizada para inspeção dos códigos de Huffman.
 type SymbolTable struct {
-	card      *widget.Card
-	table     *widget.Table
-	countLbl  *widget.Label
-	rows      []symbolRow
-	order     sortOrder
+	root     fyne.CanvasObject
+	table    *widget.Table
+	titleLbl *widget.Label
+
+	btnFreqDesc *widget.Button
+	btnFreqAsc  *widget.Button
+	btnByteAsc  *widget.Button
+
+	rows  []symbolRow
+	order sortOrder
 }
 
 // NewSymbolTable cria a tabela de símbolos com controles de ordenação.
 func NewSymbolTable() *SymbolTable {
 	st := &SymbolTable{
 		order:    sortByFreqDesc,
-		countLbl: widget.NewLabel("0 símbolos"),
+		titleLbl: widget.NewLabelWithStyle("Tabela de Símbolos (0)", fyne.TextAlignLeading, fyne.TextStyle{Bold: true}),
 	}
 
 	st.table = widget.NewTable(
@@ -48,7 +53,7 @@ func NewSymbolTable() *SymbolTable {
 			return len(st.rows) + 1, 4
 		},
 		func() fyne.CanvasObject {
-			lbl := widget.NewLabel("0x00 ('W')          ")
+			lbl := widget.NewLabel("0x00 ('W')       ")
 			lbl.TextStyle = fyne.TextStyle{Monospace: true}
 			return lbl
 		},
@@ -84,35 +89,41 @@ func NewSymbolTable() *SymbolTable {
 		},
 	)
 
-	st.table.SetColumnWidth(0, 175)
-	st.table.SetColumnWidth(1, 185)
-	st.table.SetColumnWidth(2, 70)
-	st.table.SetColumnWidth(3, 380)
+	st.table.SetColumnWidth(0, 145)
+	st.table.SetColumnWidth(1, 160)
+	st.table.SetColumnWidth(2, 55)
+	st.table.SetColumnWidth(3, 250)
 
-	btnFreqDesc := widget.NewButton("Freq ↓", func() {
+	st.btnFreqDesc = widget.NewButton("Freq ↓", func() {
 		st.setSortOrder(sortByFreqDesc)
 	})
-	btnFreqAsc := widget.NewButton("Freq ↑", func() {
+	st.btnFreqAsc = widget.NewButton("Freq ↑", func() {
 		st.setSortOrder(sortByFreqAsc)
 	})
-	btnByteAsc := widget.NewButton("Byte (00→FF)", func() {
+	st.btnByteAsc = widget.NewButton("00→FF", func() {
 		st.setSortOrder(sortBySymbolAsc)
 	})
+	st.updateSortButtons()
 
 	toolbar := container.NewBorder(
 		nil, nil,
-		st.countLbl,
-		container.NewHBox(widget.NewLabel("Ordenar:"), btnFreqDesc, btnFreqAsc, btnByteAsc),
+		st.titleLbl,
+		container.NewHBox(st.btnFreqDesc, st.btnFreqAsc, st.btnByteAsc),
 	)
 
-	content := container.NewBorder(toolbar, nil, nil, nil, st.table)
-	st.card = widget.NewCard("Tabela de Símbolos e Códigos de Huffman", "", content)
+	st.root = container.NewPadded(
+		container.NewBorder(
+			container.NewVBox(toolbar, newSpacedSeparator()),
+			nil, nil, nil,
+			st.table,
+		),
+	)
 	return st
 }
 
 // Object retorna o widget raiz da tabela.
 func (st *SymbolTable) Object() fyne.CanvasObject {
-	return st.card
+	return st.root
 }
 
 // SetData reconstrói as linhas da tabela a partir do Header e da CodeTable.
@@ -138,7 +149,7 @@ func (st *SymbolTable) SetData(hdr huffman.Header, codes huffman.CodeTable) {
 	}
 
 	st.rows = rows
-	st.countLbl.SetText(fmt.Sprintf("%d símbolos distintos", len(rows)))
+	st.titleLbl.SetText(fmt.Sprintf("Tabela de Símbolos (%d)", len(rows)))
 	st.applySort()
 	st.table.Refresh()
 	st.table.ScrollToTop()
@@ -146,9 +157,29 @@ func (st *SymbolTable) SetData(hdr huffman.Header, codes huffman.CodeTable) {
 
 func (st *SymbolTable) setSortOrder(order sortOrder) {
 	st.order = order
+	st.updateSortButtons()
 	st.applySort()
 	st.table.Refresh()
 	st.table.ScrollToTop()
+}
+
+func (st *SymbolTable) updateSortButtons() {
+	st.btnFreqDesc.Importance = widget.MediumImportance
+	st.btnFreqAsc.Importance = widget.MediumImportance
+	st.btnByteAsc.Importance = widget.MediumImportance
+
+	switch st.order {
+	case sortByFreqAsc:
+		st.btnFreqAsc.Importance = widget.HighImportance
+	case sortBySymbolAsc:
+		st.btnByteAsc.Importance = widget.HighImportance
+	default:
+		st.btnFreqDesc.Importance = widget.HighImportance
+	}
+
+	st.btnFreqDesc.Refresh()
+	st.btnFreqAsc.Refresh()
+	st.btnByteAsc.Refresh()
 }
 
 func (st *SymbolTable) applySort() {

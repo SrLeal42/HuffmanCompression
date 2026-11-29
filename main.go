@@ -8,9 +8,9 @@ import (
 )
 
 func main() {
-	a := app.New()
+	a := app.NewWithID("com.huffcompressor.desktop")
 	w := a.NewWindow("Huffman Compressor")
-	w.Resize(fyne.NewSize(920, 640))
+	w.Resize(fyne.NewSize(1040, 680))
 
 	appUI := ui.NewAppUI(w)
 	w.SetContent(appUI.Root())
