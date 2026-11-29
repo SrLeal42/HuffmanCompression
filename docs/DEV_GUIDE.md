@@ -78,8 +78,8 @@
 ## Fase 5 — Experimentos e Documentação
 **Objetivo:** Consolidar o estudo prático comparando compressão real vs. entropia.
 
-- [ ] **5.1 Bateria de experimentos:** Comprimir e descomprimir TXT, BMP, WAV, PNG/JPG, MP3, binário/ZIP, bytes aleatórios, byte único repetido, arquivo vazio e recompressão de `.huff`.
-- [ ] **5.2 `README.md`:** Documentar arquitetura, instruções de build (incluindo `cgo`/MinGW no Windows), uso e tabela completa com os resultados dos experimentos.
+- [x] **5.1 Bateria de experimentos:** Comprimir e descomprimir TXT, BMP, WAV, PNG/JPG, MP3, binário/ZIP, bytes aleatórios, byte único repetido, arquivo vazio e recompressão de `.huff`.
+- [x] **5.2 `README.md`:** Documentar arquitetura, instruções de build (incluindo `cgo`/MinGW no Windows), uso e tabela completa com os resultados dos experimentos.
 
 **Critério de pronto:** Todos os requisitos da "Definição de pronto" (Seção 13 da SPEC) atendidos.
 
